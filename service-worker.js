@@ -20,7 +20,7 @@
 // v85: remove promoters from monthly-plan UI and sheet, preserving old assignments in archive.
 // v87: إصلاح قراءة صفوف الخطة الشهرية عند وجود سطر واحد فقط (lastRow-1 كان يسبب فشل استعادة خطة الشهر السابق). persist identical archive-link keys and format monthly-plan timestamps.
 // v90: صلاحيات مدير/موظف + planId رقمي + حذف sourceKey + استعادة بـ monthKey+coordinator.
-const CACHE_NAME = 'festival-app-v92-no-archive-no-detail-id';
+const CACHE_NAME = 'festival-app-v94-expenses-smart-merge';
 const APP_SHELL = [
   './index.html',
   './style.css','./core.js','./page-monthly-plan.js','./page-login.js','./page-reports.js','./page-expenses.js','./page-history.js','./page-dashboard.js','./page-movement.js','./page-attendance.js','./page-users.js','./page-salary.js','./manifest.json','./icons/icon.svg',
