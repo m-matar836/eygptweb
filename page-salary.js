@@ -37,8 +37,17 @@ async function handleSalaryPage() {
     let editingAdvanceId = '';
     let editingRowIndex = 0;
     const totalBody = document.getElementById('salTotalBody');
+    // لا تسمح لفشل عرض الإشعار بإيقاف بقية دورة الحفظ (تفريغ النموذج
+    // وتحديث السجل). الاسم الصحيح المستخدم في بقية التطبيق هو showToast.
     const notify = (msg, isError = false) => {
-        if (typeof window.showToast === 'function') { window.notify(msg, isError); return; }
+        try {
+            if (typeof window.showToast === 'function') {
+                window.showToast(msg, isError);
+                return;
+            }
+        } catch (toastError) {
+            console.warn('تعذر عرض إشعار السلفة:', toastError);
+        }
         const container = document.getElementById('toast-notification');
         const node = container?.querySelector('.toast-message');
         if (!container || !node) { console[isError ? 'error' : 'log'](msg); return; }
@@ -419,7 +428,27 @@ function renderTotals(advances) {
                 localStorage.removeItem(key + ':ts');
             } catch (e) { /* تجاهل فشل التخزين المحلي */ }
             window.__salaryAdvancesCache = null;
-            if (isManagerOrAdmin()) form.reset();
+
+            // تفريغ نموذج السلفة بعد نجاح الإرسال أو التعديل لجميع أنواع الحسابات.
+            // لا يتم التفريغ عند فشل الحفظ، حتى لا يخسر المستخدم البيانات التي أدخلها.
+            if (form) {
+                form.reset();
+                form.classList.remove('was-validated');
+
+                // إعادة التاريخ إلى اليوم بعد reset لأن القيمة الافتراضية في HTML فارغة.
+                if (dateInput) {
+                    const now = new Date();
+                    dateInput.value = now.getFullYear() + '-' +
+                        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(now.getDate()).padStart(2, '0');
+                }
+
+                // حساب الموظف العادي لا يختار موظفاً آخر؛ أعد تحديد حسابه بعد reset.
+                if (!isManagerOrAdmin() && employeeSelect) {
+                    const user = currentUser() || {};
+                    employeeSelect.value = String(user.id || user.username || '').trim();
+                }
+            }
             syncInstallmentsVisibility();
             // لا نُبقي زر الحفظ معطلاً بانتظار إعادة تحميل سجل السلف؛ قد يستغرق
             // تحديث الجدول وقتاً رغم أن الخادم أكد نجاح الكتابة بالفعل.

@@ -22,7 +22,7 @@
 // v90: صلاحيات مدير/موظف + planId رقمي + حذف sourceKey + استعادة بـ monthKey+coordinator.
 // v99: لا نخزّن أي API ترجع بيانات حسب هوية المستخدم داخل كاش مشترك؛ يمنع عرض
 //      سجل سلف/تقارير/دوام/مصاريف قديم أو تسريب بيانات بين الحسابات.
-const CACHE_NAME = 'festival-app-v99-private-api-cache-isolation';
+const CACHE_NAME = 'festival-app-v101-salary-submit-toast-fix';
 const APP_SHELL = [
   './index.html',
   './style.css','./core.js','./page-monthly-plan.js','./page-login.js','./page-reports.js','./page-expenses.js','./page-history.js','./page-dashboard.js','./page-movement.js','./page-attendance.js','./page-users.js','./page-salary.js','./manifest.json','./icons/icon.svg',
