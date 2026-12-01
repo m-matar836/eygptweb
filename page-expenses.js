@@ -716,7 +716,7 @@ async function submitHandler(e) {
         </table>
         <div class="exp-print-total-row">
             <span class="exp-print-total-label">الإجمالي</span>
-            <span class="exp-print-total-words">${esc2(amountInArabicWords(total))} د.إ</span>
+            <span class="exp-print-total-words">${esc2(amountInArabicWords(total))} ج.م</span>
             <span class="exp-print-total-value">${esc2(money(total))}</span></br>
             </div>
             <div class="exp-print-total-row">
