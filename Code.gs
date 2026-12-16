@@ -1576,16 +1576,17 @@ function getInitialData(forceRefresh, emp) {
     const campaignCol = getColumnIndex(headers,['campaign','الحملة'],0);
     const productCol = getColumnIndex(headers,['product','المادة','اسم المادة'],1);
     const priceCol = getColumnIndex(headers,['price','السعر'],2);
-    const companyCol = getColumnIndex(headers,['الشركة','company'],3);
+    const companyCol = getColumnIndex(headers,['الشركة المصنعة','الشركة','company','manufacturer'],3);
     const barcodeCol = getColumnIndex(headers,['barcode','باركود','الباركود'],4);
     const categoryCol = getColumnIndex(headers,['تصنيف المادة','category','التصنيف'],5);
     const cancelledCol = getColumnIndex(headers,['إلغاء المادة','cancelled','canceled','الغاء المادة'],6);
+    const weightGramsCol = getColumnIndex(headers,['weightGrams','weight grams','وزن الغرام','الوزن'],-1);
     productRows.slice(1).forEach(row => {
       const campaign = String(row[campaignCol] ?? '').trim();
       const product = String(row[productCol] ?? '').trim();
       if (!campaign || !product || isCancelledValue(row[cancelledCol])) return;
       if (!products[campaign]) products[campaign] = [];
-      products[campaign].push({name:product, price:Number(row[priceCol]) || 0, company:String(row[companyCol] ?? '').trim(), barcode:String(row[barcodeCol] ?? '').trim(), category:String(row[categoryCol] ?? '').trim()});
+      products[campaign].push({name:product, price:Number(row[priceCol]) || 0, company:String(row[companyCol] ?? '').trim(), manufacturer:String(row[companyCol] ?? '').trim(), barcode:String(row[barcodeCol] ?? '').trim(), category:String(row[categoryCol] ?? '').trim(), weightGrams:Number(row[weightGramsCol] ?? 0) || 0});
     });
   }
 

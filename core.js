@@ -37,7 +37,7 @@ async function forceLogout(message) {
     navigateTo('login');
 }
 
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJ8P2OfeAHzvHl5NvyP9gnHHACJNYjgbGFHKRWj6A3Jaj9drQhlRu8pMTelzgGpOB8Sg/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbytKNffWe0FhmHzrdphOSIQu6f04I6EnJhaAWn_dGtobSBVN55rQlx39THON4WxYj6UqA/exec";
 const CACHE_DURATION_MINUTES = 1440;
 // V70: مسودّات المستخدم مربوطة بهويته. لو بقيت بمفتاح واحد لصاحب الجلسة
 // السابقة استعاد مستخدمٌ آخر مسودّة غيره (أو النقطة الأخيرة التي اختارها).
@@ -2034,7 +2034,7 @@ async function getDbData() {
 // ===================================================================
 //                 CACHE REFRESH / FAST DATA UPDATE
 // ===================================================================
-const APP_DB_VERSION = 'v42-employees-merged';
+const APP_DB_VERSION = 'v43-product-company-weight-filters';
 // دالّة لا ثابت: كاش الأساسيات يحوي كشف الموظفين كاملاً، فيجب أن يُربط
 // بهوية المستخدم. لو كان ثابتاً لقيّد نفسه بهوية قبل تسجيل الدخول (anon)
 // ثم ظل كل المستخدمين يتقاسمون '::anon'.
