@@ -37,7 +37,7 @@ async function forceLogout(message) {
     navigateTo('login');
 }
 
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4rjtRny0HnW53T24dcpy6bpgz3EO6iTasX0DbEOCuGyAn3dM0J_ciyiv46IEPp0kW7g/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwAf6u_Chtyabz87BNr0UVhdeasDDbsQ4muEuJWP9xJqWLjJOao682OPxWFimDCxfEjsg/exec";
 const CACHE_DURATION_MINUTES = 1440;
 // V70: مسودّات المستخدم مربوطة بهويته. لو بقيت بمفتاح واحد لصاحب الجلسة
 // السابقة استعاد مستخدمٌ آخر مسودّة غيره (أو النقطة الأخيرة التي اختارها).
