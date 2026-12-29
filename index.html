@@ -1597,7 +1597,7 @@
                     <div class="card-header"><strong><i class="fa-solid fa-clock-rotate-left me-2"></i>سجل الطلبيات</strong></div>
                     <div class="card-body table-responsive">
                         <table class="table table-sm table-hover align-middle">
-                            <thead class="table-light"><tr><th>التاريخ</th><th>المحافظة</th><th>البيان</th><th>المنفّذ</th><th>المواد</th><th>أُنشئت بواسطة</th></tr></thead>
+                            <thead class="table-light"><tr><th>التاريخ</th><th>المحافظة</th><th>البيان</th><th>المنفّذ</th><th>المواد (مع الوحدة)</th><th>أُنشئت بواسطة</th><th style="width:70px">تصدير</th></tr></thead>
                             <tbody id="ordHistoryBody"></tbody>
                         </table>
                     </div>
@@ -2513,7 +2513,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', async () => {
                 try {
-                    const reg = await navigator.serviceWorker.register('./service-worker.js?v=172', { updateViaCache: 'none' });
+                    const reg = await navigator.serviceWorker.register('./service-worker.js?v=173', { updateViaCache: 'none' });
                     let updateReloadStarted = false;
                     const reloadForUpdate = () => {
                         if (updateReloadStarted) return;
@@ -2533,7 +2533,7 @@
                             });
                             if (!response.ok) return;
                             const manifest = await response.json();
-                            if (manifest && manifest.build && manifest.build !== 'v172') reloadForUpdate();
+                            if (manifest && manifest.build && manifest.build !== 'v173') reloadForUpdate();
                         } catch (e) { /* لا نوقف التطبيق عند فشل فحص التحديث */ }
                     };
                     checkForSiteUpdate();

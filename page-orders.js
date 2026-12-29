@@ -198,18 +198,49 @@ async function handleOrdersPage() {
   });
 
   // ---- history ----
+  function exportOrderExcel(order) {
+    const rows = [
+      ['رقم الطلبية', order.id || ''],
+      ['التاريخ', order.createdAt || ''],
+      ['المحافظة', order.governorate || ''],
+      ['البيان', order.statement || ''],
+      ['المنفّذ', order.executorName || ''],
+      ['أُنشئت بواسطة', order.createdByName || ''],
+      [],
+      ['المادة', 'التصنيف', 'الوحدة', 'الكمية']
+    ];
+    (order.items || []).forEach((it) => {
+      rows.push([it.name || '', it.category || '', it.unit || 'قطعة', it.quantity ?? '']);
+    });
+    const table = rows.map((r) => '<tr>' + r.map((c) => '<td>' + String(c ?? '').replace(/</g, '&lt;') + '</td>').join('') + '</tr>').join('');
+    const htmlDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body dir="rtl"><table border="1">${table}</table></body></html>`;
+    const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `طلبية-${order.governorate || 'order'}-${(order.id || Date.now()).toString().slice(-8)}.xls`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(url); a.remove(); } catch (e) {} }, 500);
+  }
+
   async function loadHistory() {
     if (!historyBody) return;
-    historyBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted"><i class="fa-solid fa-spinner fa-spin"></i></td></tr>';
+    historyBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted"><i class="fa-solid fa-spinner fa-spin"></i></td></tr>';
     try {
       const res = await apiGet('getOrders', {});
-      const orders = Array.isArray(res?.orders) ? res.orders : [];
-      if (!orders.length) {
-        historyBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">لا توجد طلبيات بعد</td></tr>';
+      const list = Array.isArray(res?.orders) ? res.orders : [];
+      if (!list.length) {
+        historyBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">لا توجد طلبيات بعد</td></tr>';
         return;
       }
-      historyBody.innerHTML = orders.map((o) => {
-        const itemsSummary = (o.items || []).map((it) => `${esc(it.name)} × ${esc(it.quantity)}`).join('<br>');
+      // خزّن للزر تصدير
+      window.__ordersHistoryCache = list;
+      historyBody.innerHTML = list.map((o, idx) => {
+        const itemsSummary = (o.items || []).map((it) => {
+          const unit = it.unit || 'قطعة';
+          return `${esc(it.name)} <span class="text-muted">(${esc(unit)})</span> × <strong>${esc(it.quantity)}</strong>`;
+        }).join('<br>');
         return `<tr>
           <td dir="ltr">${esc(o.createdAt)}</td>
           <td>${esc(o.governorate)}</td>
@@ -217,10 +248,22 @@ async function handleOrdersPage() {
           <td>${esc(o.executorName)}</td>
           <td class="small">${itemsSummary}</td>
           <td>${esc(o.createdByName)}</td>
+          <td class="text-center">
+            <button type="button" class="btn btn-sm btn-outline-success ord-export-btn" data-idx="${idx}" title="تصدير Excel">
+              <i class="fa-solid fa-file-excel"></i>
+            </button>
+          </td>
         </tr>`;
       }).join('');
+      historyBody.querySelectorAll('.ord-export-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.idx);
+          const order = (window.__ordersHistoryCache || [])[i];
+          if (order) exportOrderExcel(order);
+        });
+      });
     } catch (e) {
-      historyBody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${esc(e.message || e)}</td></tr>`;
+      historyBody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">${esc(e.message || e)}</td></tr>`;
     }
   }
   await loadHistory();

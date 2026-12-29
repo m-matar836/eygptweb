@@ -37,7 +37,7 @@ async function forceLogout(message) {
     navigateTo('login');
 }
 
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4A9WSdzpBKj0XSU1tbPFAszglNiHnzPN4pQ8V0nqNEZpom1c9iDtwC6E1TeSrR15CGg/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPnteg0UuL_RUMFnsi3R0zkhsQQg_pgMsJsgXBM-yZ-43hGyw_8T9zysJ6SY_q2mjoJQ/exec";
 const CACHE_DURATION_MINUTES = 1440;
 // V70: مسودّات المستخدم مربوطة بهويته. لو بقيت بمفتاح واحد لصاحب الجلسة
 // السابقة استعاد مستخدمٌ آخر مسودّة غيره (أو النقطة الأخيرة التي اختارها).
@@ -2220,8 +2220,25 @@ async function refreshAppCache({ silent = false, refreshReports = true } = {}) {
         // Clear the service worker's API cache FIRST, and wait for it. Skipping
         // the wait is what let stale responses through — see clearServiceWorkerApiCache.
         await clearServiceWorkerApiCache();
+        // مسح كاشات التطبيق المحلية إجبارياً قبل الجلب — حتى لا تُعاد بيانات قديمة.
+        try {
+            memoryDbCache = null;
+            getDbInflight = null;
+            const keysToDrop = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (!k) continue;
+                if (/^appDB_|^dbCacheTimestamp_|^reportsCache|^attendanceCache|^salaryAdvances|^userProductPrices|hamwi_.*draft|hamwi_mp_|hamwi_direct_sales/.test(k)
+                    || k.includes('appDB_') || k.includes('dbCacheTimestamp_')
+                    || k.includes('attendanceCache') || k.includes('salaryAdvances')
+                    || k.includes('userProductPrices') || k.includes('reportsCache')) {
+                    keysToDrop.push(k);
+                }
+            }
+            keysToDrop.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+        } catch (eClear) { console.warn('local cache wipe partial', eClear); }
         const currentUser=JSON.parse(localStorage.getItem('currentUser')||sessionStorage.getItem('currentUser')||'null');
-        const requests=[apiGet('getInitialData',{forceRefresh:1,v:APP_DB_VERSION})];
+        const requests=[apiGet('getInitialData',{forceRefresh:1,v:APP_DB_VERSION + '_' + Date.now()})];
         if(currentUser && refreshReports){
             const u=String(currentUser.id||''), r=String(currentUser.role||''), n=String(currentUser.name||'');
             requests.push(apiGet('getReports',{userId:u,role:r,userName:n,targetUserId:'all'}));

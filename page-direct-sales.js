@@ -286,7 +286,39 @@ function loadDsHtml5QrcodeLibrary(){if(typeof Html5Qrcode!=='undefined')return P
     if(item.code){const p=catalog.find(x=>String(x.code)===String(item.code));tr.querySelector('.ds-unit').textContent=item.unit||p?.unit||'—';}
     calc();
   }
-  function createNextPriceSection(){
+  async function createNextPriceSection(){
+    // إعادة تحميل أسعار Products لحظياً للقسم الجديد
+    try {
+      if (navigator.onLine) {
+        const fresh = await apiGet('getInitialData', { forceRefresh: 1, v: (typeof APP_DB_VERSION !== 'undefined' ? APP_DB_VERSION : 'ds') + '_' + Date.now() });
+        if (fresh && fresh.status !== 'error' && fresh.products) {
+          const sheetProducts = Object.values(fresh.products || {}).flat().filter(p => p && String(p.name || '').trim());
+          const localByName = new Map((catalog || []).map(p => [String(p.name || '').trim().toLowerCase() + '\t' + String(p.category || '').trim().toLowerCase(), p]));
+          const seen = new Set();
+          if (sheetProducts.length) {
+            catalog = sheetProducts.map(p => {
+              const name = String(p.name || '').trim();
+              const catRaw = String(p.category || '').trim();
+              const key = name.toLowerCase() + '\t' + catRaw.toLowerCase();
+              if (seen.has(key)) return null;
+              seen.add(key);
+              const local = localByName.get(key) || {};
+              const sheetPrice = dsPriceNumber(p.price ?? p.salePrice ?? p['السعر'] ?? local.price);
+              const merged = {
+                ...local, ...p, name, category: catRaw,
+                code: String(local.code || p.barcode || name) + (catRaw ? ('-' + catRaw.slice(0, 8)) : ''),
+                unit: String(local.unit || p.unit || 'قطعة'),
+                price: Number.isFinite(sheetPrice) ? sheetPrice : 0,
+                barcode: String(p.barcode || local.barcode || '')
+              };
+              indexProductPrice(merged, merged.price);
+              return merged;
+            }).filter(Boolean);
+            try { window.appData = fresh; } catch (_) {}
+          }
+        }
+      }
+    } catch (e) { console.warn('تعذر تحديث أسعار Products للقسم الجديد', e); }
     const count=directSalesSections.length+1;
     if(count>4){showToast('يمكن إنشاء حتى خمسة أقسام فقط.',true);return;}
     const prevTable=directSalesSections.length?directSalesSections[directSalesSections.length-1].tableId:'dsSalesTable';
