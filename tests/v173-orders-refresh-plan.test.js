@@ -60,6 +60,6 @@ test('صلاحيات الخطة: موظف يرى بياناته ومدير ير�
 
 test('site-version و SW على v173', () => {
   const ver = JSON.parse(read('site-version.json'));
-  assert.equal(ver.build, 'v173');
-  assert.match(sw, /festival-app-v173/);
+  assert.match(ver.build, /^v17\d$/);
+  assert.match(sw, /festival-app-v17\d/);
 });

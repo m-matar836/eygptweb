@@ -327,14 +327,70 @@ function loadDsHtml5QrcodeLibrary(){if(typeof Html5Qrcode!=='undefined')return P
     const bodyId=sectionId+'Body';
     card.innerHTML=`<div class="card-header ds-collapse-head d-flex justify-content-between align-items-center" role="button" tabindex="0" data-bs-toggle="collapse" data-bs-target="#${bodyId}" aria-expanded="true"><strong>القسم ${count+1} — تعديل سعر</strong><div class="d-flex gap-2 align-items-center"><span class="badge bg-info">السحب = مرتجع القسم السابق</span><i class="fa fa-chevron-down"></i></div></div><div id="${bodyId}" class="collapse show"><div class="card-body"><div class="d-flex justify-content-end mb-2"><button type="button" class="btn btn-sm btn-outline-danger ds-section-remove me-2">إلغاء هذا القسم</button><button type="button" class="btn btn-sm btn-outline-primary ds-section-add" data-table="${tableId}">إضافة مادة</button></div><div class="table-responsive"><table class="table table-sm align-middle" id="${tableId}"><thead></thead><tbody></tbody></table></div><div class="text-end fw-bold">إجمالي القسم: <span class="ds-section-total">0.00</span></div></div></div>`;
     const anchor=directSalesSections.length?$(directSalesSections[directSalesSections.length-1].sectionId):$('dsSalesTable').closest('.card');anchor.after(card);
-    const previous=[...$(prevTable).querySelectorAll('tbody tr')].map(tr=>({code:tr.querySelector('.ds-product').value,received:Number(tr.querySelector('.ds-returned').value)||0,returned:0,gifts:0,price:0})).filter(x=>x.code);
-    directSalesSections.push({tableId,sectionId});syncSalesTableHeaders();draftSoon();saveDraft(false);
-    card.querySelector('.ds-section-remove').addEventListener('click',()=>{const idx=directSalesSections.findIndex(x=>x.sectionId===sectionId);if(idx<0)return;directSalesSections.slice(idx).forEach(x=>$(x.sectionId)?.remove());directSalesSections=directSalesSections.slice(0,idx);calc();draftSoon();});
-    previous.forEach(item=>addLine(item,tableId));
-    card.querySelector('.ds-section-add').addEventListener('click',()=>openProductPicker('sales',tableId));
-    // أسعار الكتالوج هي الافتراضية، مع إمكانية تعديلها في كل قسم.
-    [...$(tableId).querySelectorAll('tbody tr')].forEach(tr=>{const p=catalog.find(x=>String(x.code)===tr.querySelector('.ds-product').value);if(p)tr.querySelector('.ds-price').value=productPrice(p);});
-    calc();draftSoon();
+    // نفس مواد القسم السابق: مرتجع السابق = سحب (مجموع) هذا القسم، والأسعار من Products مباشرة
+    const previous = [...$(prevTable).querySelectorAll('tbody tr')].map(tr => {
+      const sel = tr.querySelector('.ds-product');
+      const code = sel ? String(sel.value || '') : '';
+      const name = sel && sel.selectedOptions && sel.selectedOptions[0]
+        ? String(sel.selectedOptions[0].textContent || '').trim()
+        : '';
+      const returnedQty = Number(tr.querySelector('.ds-returned')?.value) || 0;
+      return { code, name, received: returnedQty, returned: 0, gifts: 0 };
+    }).filter(x => x.code || x.name);
+
+    directSalesSections.push({ tableId, sectionId });
+    syncSalesTableHeaders();
+    draftSoon();
+    saveDraft(false);
+
+    card.querySelector('.ds-section-remove').addEventListener('click', () => {
+      const idx = directSalesSections.findIndex(x => x.sectionId === sectionId);
+      if (idx < 0) return;
+      directSalesSections.slice(idx).forEach(x => $(x.sectionId)?.remove());
+      directSalesSections = directSalesSections.slice(0, idx);
+      calc();
+      draftSoon();
+    });
+
+    previous.forEach(item => {
+      const p = catalog.find(x => String(x.code) === String(item.code))
+        || catalog.find(x => String(x.name || '').trim().toLowerCase() === String(item.name || '').trim().toLowerCase());
+      const resolvedCode = p ? String(p.code) : item.code;
+      const price = p ? productPrice(p) : 0;
+      const unit = (p && p.unit) ? String(p.unit) : 'قطعة';
+      addLine({
+        code: resolvedCode,
+        name: (p && p.name) || item.name,
+        received: item.received,
+        returned: 0,
+        gifts: 0,
+        price,
+        unit
+      }, tableId);
+    });
+
+    card.querySelector('.ds-section-add').addEventListener('click', () => openProductPicker('sales', tableId));
+
+    // تأكيد السعر والوحدة من الكتالوج المحدّث (Products)
+    [...$(tableId).querySelectorAll('tbody tr')].forEach(tr => {
+      const code = tr.querySelector('.ds-product')?.value;
+      const name = tr.querySelector('.ds-product')?.selectedOptions?.[0]?.textContent?.trim() || '';
+      const p = catalog.find(x => String(x.code) === String(code))
+        || catalog.find(x => String(x.name || '').trim().toLowerCase() === name.toLowerCase());
+      if (p) {
+        if (tr.querySelector('.ds-price')) tr.querySelector('.ds-price').value = productPrice(p);
+        if (tr.querySelector('.ds-unit')) tr.querySelector('.ds-unit').textContent = p.unit || 'قطعة';
+        // مزامنة قيمة select إن تغيّر الرمز بعد إعادة بناء الكتالوج
+        const sel = tr.querySelector('.ds-product');
+        if (sel && String(sel.value) !== String(p.code)) {
+          const opt = [...sel.options].find(o => o.value === String(p.code));
+          if (opt) sel.value = p.code;
+        }
+      }
+    });
+    calc();
+    draftSoon();
+    try { showToast('تم إنشاء القسم الجديد: السحب = مرتجع السابق، والأسعار من Products', false); } catch (e) {}
   }
     function addTastingLine(item={}) {
     const tr=document.createElement('tr');
