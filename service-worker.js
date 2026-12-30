@@ -6,9 +6,9 @@
 //       Network-first مع fallback للكاش لطلبات API,
 //       stale-while-revalidate للموارد الخارجية (CDN).
 // ===================================================================
-const CACHE_NAME = 'festival-app-v174-instant-update';
-const SHELL_CACHE = 'festival-shell-v174';
-const API_CACHE = 'festival-api-v174';
+const CACHE_NAME = 'festival-app-v175-instant-update';
+const SHELL_CACHE = 'festival-shell-v175';
+const API_CACHE = 'festival-api-v175';
 
 // القشرة الثابتة — تُعرض فوراً من الكاش، وتُحدث في الخلفية.
 const APP_SHELL = [
@@ -35,6 +35,9 @@ const APP_SHELL = [
   './page-notifications.js',
   './manifest.json',
   './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
   './icons/complaints/bean.svg',
   './icons/complaints/opinion.svg',
   './icons/complaints/site.svg',
