@@ -20,7 +20,6 @@
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="theme-color" content="#4f46e5">
     <script>
       // امنع وميض شاشة الدخول عند وجود جلسة محفوظة، لكن لا تترك الصفحة بيضاء إذا تعطل تحميل أحد السكربتات.
@@ -197,11 +196,18 @@
                 </ul>
             </nav>
             <div class="sidebar-footer p-3 border-top">
+                <button type="button" class="btn btn-success w-100 mb-2" id="sidebarInstallPwaRow" title="تثبيت التطبيق على الجوال">
+                    <i class="fa-solid fa-mobile-screen-button me-1"></i>تثبيت التطبيق على الجوال
+                </button>
                 <span id="syncPendingBadge" class="badge bg-warning text-dark d-none d-block mb-2" title="عناصر بانتظار المزامنة">0</span>
                 <!-- عناصر المستخدم للجوال: ترحيب + تحديث + وضع داكن + تسجيل خروج -->
                 <div class="sidebar-user-controls d-md-none">
                     <div id="welcomeMessageSidebar" class="sidebar-welcome mb-2" aria-live="polite"></div>
                     <div class="sidebar-user-actions d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-success sidebar-action-btn" id="sidebarInstallPwaBtn" title="تثبيت التطبيق على الجوال" aria-label="تثبيت التطبيق على الجوال">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span class="sidebar-install-label">تثبيت</span>
+                        </button>
                         <button type="button" class="btn btn-sm btn-outline-primary sidebar-action-btn" data-refresh-cache title="جلب أحدث البيانات من Google Sheets" aria-label="تحديث البيانات">
                             <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
                         </button>
@@ -2514,7 +2520,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', async () => {
                 try {
-                    const reg = await navigator.serviceWorker.register('./service-worker.js?v=175', { updateViaCache: 'none' });
+                    const reg = await navigator.serviceWorker.register('./service-worker.js?v=174pwa', { updateViaCache: 'none' });
                     let updateReloadStarted = false;
                     const reloadForUpdate = () => {
                         if (updateReloadStarted) return;
@@ -2534,7 +2540,7 @@
                             });
                             if (!response.ok) return;
                             const manifest = await response.json();
-                            if (manifest && manifest.build && manifest.build !== 'v175') reloadForUpdate();
+                            if (manifest && manifest.build && manifest.build !== 'v174-sidebar-pwa') reloadForUpdate();
                         } catch (e) { /* لا نوقف التطبيق عند فشل فحص التحديث */ }
                     };
                     checkForSiteUpdate();

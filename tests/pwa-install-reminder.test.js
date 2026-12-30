@@ -8,7 +8,7 @@ const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 test('mobile PWA reminder is not dependent on beforeinstallprompt or navbar timing', () => {
   assert.match(ui, /showPwaInstallBanner\(\)/);
-  assert.match(ui, /setTimeout\(showPwaInstallBanner, \d+\)/);
+  assert.match(ui, /window\.setTimeout\(showPwaInstallBanner, 900\)/);
   assert.doesNotMatch(ui, /!document\.querySelector\('nav\.navbar'\)/);
   assert.match(ui, /isPwaMobileBrowser\(\)/);
 });

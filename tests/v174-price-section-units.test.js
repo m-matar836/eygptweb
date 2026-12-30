@@ -50,6 +50,6 @@ test('صلاحيات الخطة: فلترة حسب المدير والموظفي
 
 test('site-version v174', () => {
   const ver = JSON.parse(read('site-version.json'));
-  assert.ok(/^v\d+$/.test(ver.build));
-  assert.match(sw, /festival-app-v\d+/);
+  assert.equal(ver.build, 'v174');
+  assert.match(sw, /festival-app-v174/);
 });

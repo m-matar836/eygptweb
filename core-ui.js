@@ -52,26 +52,15 @@ function getPwaManualInstallHelp() {
     return 'افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
 }
 
-function pwaInstallDismissedRecently() {
-    // إخفاء مؤقت بعد الإغلاق فقط (3 أيام)، وليس بشكل دائم.
-    try {
-        const until = Number(localStorage.getItem('pwaInstallDismissUntil') || 0);
-        if (until && Date.now() < until) return true;
-    } catch (e) {}
-    try {
-        // نفس التبويب فقط: لا نكرر الإشعار كل ثانية أثناء التنقل.
-        if (sessionStorage.getItem('installBannerShown') === '1') return true;
-    } catch (e) {}
-    return false;
-}
-
 function showPwaInstallBanner() {
-    if (isPwaRunningInstalled()) return;
-    // أظهر على الجوال، وكذلك على الشاشات الضيقة (وضع سطح المكتب المحاكي أحياناً).
-    const narrow = (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 900px)').matches);
-    if (!isPwaMobileBrowser() && !narrow) return;
+    if (!isPwaMobileBrowser() || isPwaRunningInstalled()) return;
     if (!document.body || document.getElementById('installBanner')) return;
-    if (pwaInstallDismissedRecently()) return;
+
+    // يظهر مرة في الجلسة، ويعود في جلسة/زيارة جديدة ما لم يكن التطبيق مثبتاً.
+    try {
+        if (sessionStorage.getItem('installBannerDismissed') === '1' ||
+            sessionStorage.getItem('installBannerShown') === '1') return;
+    } catch (e) {}
 
     const banner = document.createElement('div');
     banner.id = 'installBanner';
@@ -89,11 +78,7 @@ function showPwaInstallBanner() {
     try { sessionStorage.setItem('installBannerShown', '1'); } catch (e) {}
 
     const closeBanner = () => {
-        try {
-            // لا تُظهر مجدداً لمدة 3 أيام بعد الإغلاق اليدوي.
-            localStorage.setItem('pwaInstallDismissUntil', String(Date.now() + 3 * 24 * 60 * 60 * 1000));
-            sessionStorage.setItem('installBannerDismissed', '1');
-        } catch (e) {}
+        try { sessionStorage.setItem('installBannerDismissed', '1'); } catch (e) {}
         banner.remove();
     };
     banner.querySelector('#installCloseBtn').addEventListener('click', closeBanner);
@@ -126,6 +111,45 @@ function showPwaInstallBanner() {
     });
 }
 
+
+/** زر تثبيت يدوي من السايدبار — يستخدم نفس منطق البطاقة بدون تغيير باقي النظام */
+async function triggerPwaInstall() {
+    if (isPwaRunningInstalled()) {
+        try { alert('التطبيق مثبت بالفعل على هذا الجهاز.'); } catch (e) {}
+        return;
+    }
+    if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+            await promptEvent.prompt();
+            await promptEvent.userChoice;
+        } catch (err) {
+            console.warn('PWA install prompt could not be opened:', err);
+            try { alert(getPwaManualInstallHelp()); } catch (e) {}
+        }
+        return;
+    }
+    try { alert(getPwaManualInstallHelp()); } catch (e) {}
+}
+
+function bindSidebarInstallButtons() {
+    const handler = (e) => {
+        e.preventDefault();
+        triggerPwaInstall();
+    };
+    ['sidebarInstallPwaBtn', 'sidebarInstallPwaRow'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.dataset.pwaBound !== '1') {
+            el.dataset.pwaBound = '1';
+            el.addEventListener('click', handler);
+        }
+    });
+    if (isPwaRunningInstalled()) {
+        document.body.classList.add('pwa-installed');
+    }
+}
+
 function initPwaInstall() {
     if (pwaInstallInitDone) return;
     pwaInstallInitDone = true;
@@ -140,19 +164,23 @@ function initPwaInstall() {
 
     window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
-        try { localStorage.setItem('pwaInstallDismissUntil', String(Date.now() + 365 * 24 * 60 * 60 * 1000)); } catch (e) {}
+        try { document.body.classList.add('pwa-installed'); } catch (e) {}
         const banner = document.getElementById('installBanner');
         if (banner) banner.remove();
     });
 
     if (isPwaRunningInstalled()) return;
 
-    // لا نشترط beforeinstallprompt؛ البطاقة تظهر على الجوال حتى بدون الحدث الأصلي.
-    // محاولة مبكرة + إعادة محاولة بعد التحميل الكامل لضمان الظهور بعد الكاش.
-    window.setTimeout(showPwaInstallBanner, 600);
-    window.setTimeout(showPwaInstallBanner, 2500);
-    window.addEventListener('pageshow', () => window.setTimeout(showPwaInstallBanner, 400));
+    // لا نشترط beforeinstallprompt أو وجود navbar؛ بطاقة التذكير تظهر أيضاً بصفحة الدخول.
+    window.setTimeout(showPwaInstallBanner, 900);
+    bindSidebarInstallButtons();
+    // عند تأخر تحميل عناصر السايدبار
+    window.setTimeout(bindSidebarInstallButtons, 1200);
 }
+
+// إتاحة الزر لبقية الصفحات إن لزم
+try { window.triggerPwaInstall = triggerPwaInstall; } catch (e) {}
+
 
 // ===================================================================
 //                     SESSION LOG (دفتر الجلسات)
