@@ -3257,7 +3257,17 @@ html[data-bs-theme="dark"] #mpExcelGrid td.mp-sticky-col,
     font-weight: 700;
     border-radius: 12px;
 }
-body.pwa-installed #sidebarInstallPwaRow,
-body.pwa-installed #sidebarInstallPwaBtn {
+body.pwa-installed #sidebarInstallPwaBtn,
+body.pwa-installed #sidebarInstallPwaHelp {
     display: none !important;
 }
+#sidebarInstallPwaBtn {
+    font-weight: 700;
+    border-radius: 12px;
+}
+#sidebarInstallPwaHelp {
+    background: var(--primary-tint, #eef2ff);
+    border-radius: 10px;
+    padding: .55rem .7rem;
+}
+
